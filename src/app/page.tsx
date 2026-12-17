@@ -131,7 +131,9 @@ export default function HomePage() {
         )}
       </main>
 
-      {now && dateState?.isActive ? <VinylPlayer /> : null}
+      {dateState?.isActive && dateState.currentDay !== null ? (
+  <VinylPlayer currentDay={dateState.currentDay} />
+) : null}
 
       <footer className="site-footer relative z-10">
         <span>HECHO PARA LAS HORAS EN QUE EL MUNDO DUERME</span>

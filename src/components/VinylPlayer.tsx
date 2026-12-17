@@ -2,32 +2,142 @@
 
 import { useEffect, useRef, useState } from "react";
 import { playlist } from "@/data/playlist";
+import type { Track } from "@/types";
 
-export default function VinylPlayer() {
+type VinylPlayerProps = {
+  currentDay: number;
+};
+
+// Mezcla las canciones aleatoriamente sin repetirlas.
+function shuffleTracks(items: Track[]): Track[] {
+  const shuffled = [...items];
+
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const randomIndex = Math.floor(Math.random() * (i + 1));
+
+    [shuffled[i], shuffled[randomIndex]] = [
+      shuffled[randomIndex],
+      shuffled[i]
+    ];
+  }
+
+  return shuffled;
+}
+
+// El día 17 siempre comienza con Addicted To This Lie.
+function createDailyQueue(day: number): Track[] {
+  if (day === 17) {
+    const firstTrack =
+      playlist.find((track) =>
+        track.file.includes("Addicted-To-This-Lie")
+      ) ?? playlist[0];
+
+    const remainingTracks = playlist.filter(
+      (track) => track !== firstTrack
+    );
+
+    return firstTrack
+      ? [firstTrack, ...shuffleTracks(remainingTracks)]
+      : [];
+  }
+
+  return shuffleTracks(playlist);
+}
+
+export default function VinylPlayer({
+  currentDay
+}: VinylPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
   const resumeAfterChange = useRef(false);
+  const autoPlayOnQueue = useRef(true);
+
+  const [queueState, setQueueState] = useState<{
+    day: number;
+    tracks: Track[];
+  } | null>(null);
+
   const [trackIndex, setTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [controlsOpen, setControlsOpen] = useState(false);
   const [audioError, setAudioError] = useState(false);
-  const currentTrack = playlist[trackIndex];
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
 
+  const tracks = queueState?.tracks ?? [];
+  const queueReady =
+    queueState?.day === currentDay && tracks.length > 0;
+
+  const currentTrack = tracks[trackIndex] ?? null;
+
+  // Genera una nueva selección cuando cambia el día.
   useEffect(() => {
+    audioRef.current?.pause();
+
+    setIsPlaying(false);
+    setAudioError(false);
+    setAutoplayBlocked(false);
+    setTrackIndex(0);
+
+    resumeAfterChange.current = false;
+    autoPlayOnQueue.current = true;
+
+    setQueueState({
+      day: currentDay,
+      tracks: createDailyQueue(currentDay)
+    });
+  }, [currentDay]);
+
+  // Carga la canción e intenta reproducirla automáticamente.
+  useEffect(() => {
+    if (!queueReady || !currentTrack) return;
+
     const audio = audioRef.current;
     if (!audio) return;
 
     audio.load();
-    if (resumeAfterChange.current) {
-      void audio.play()
-        .then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false));
-    }
-    resumeAfterChange.current = false;
-  }, [trackIndex]);
 
+    const shouldPlay =
+      autoPlayOnQueue.current || resumeAfterChange.current;
+
+    autoPlayOnQueue.current = false;
+    resumeAfterChange.current = false;
+
+    if (!shouldPlay) return;
+
+    let cancelled = false;
+
+    void audio.play()
+      .then(() => {
+        if (cancelled) return;
+
+        setIsPlaying(true);
+        setAutoplayBlocked(false);
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+
+        setIsPlaying(false);
+        setControlsOpen(true);
+
+        if (
+          error instanceof DOMException &&
+          error.name === "NotAllowedError"
+        ) {
+          setAutoplayBlocked(true);
+        } else {
+          setAudioError(true);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [queueState, queueReady, currentTrack]);
+
+  // Reproducir o pausar.
   const togglePlayback = async () => {
     const audio = audioRef.current;
-    if (!audio) return;
+    if (!audio || !currentTrack) return;
 
     if (isPlaying) {
       audio.pause();
@@ -37,20 +147,64 @@ export default function VinylPlayer() {
 
     try {
       setAudioError(false);
+      setAutoplayBlocked(false);
+
       await audio.play();
       setIsPlaying(true);
-    } catch {
-      // El navegador muestra el estado en pausa cuando el MP3 aún no se ha añadido.
+    } catch (error) {
       setIsPlaying(false);
-      setAudioError(true);
       setControlsOpen(true);
+
+      if (
+        error instanceof DOMException &&
+        error.name === "NotAllowedError"
+      ) {
+        setAutoplayBlocked(true);
+      } else {
+        setAudioError(true);
+      }
     }
   };
 
+  // Cambiar de canción.
   const changeTrack = (direction: -1 | 1) => {
+    if (!currentTrack || tracks.length === 0) return;
+
     resumeAfterChange.current = isPlaying;
+
     setAudioError(false);
-    setTrackIndex((current: number) => (current + direction + playlist.length) % playlist.length);
+    setAutoplayBlocked(false);
+
+    // Al terminar la playlist, genera un nuevo orden aleatorio.
+    if (direction === 1 && trackIndex === tracks.length - 1) {
+      const nextQueue = shuffleTracks(playlist);
+
+      // Evita repetir inmediatamente la última canción.
+      if (
+        nextQueue.length > 1 &&
+        nextQueue[0].file === currentTrack.file
+      ) {
+        const randomIndex =
+          1 + Math.floor(Math.random() * (nextQueue.length - 1));
+
+        [nextQueue[0], nextQueue[randomIndex]] = [
+          nextQueue[randomIndex],
+          nextQueue[0]
+        ];
+      }
+
+      setQueueState({
+        day: currentDay,
+        tracks: nextQueue
+      });
+
+      setTrackIndex(0);
+      return;
+    }
+
+    setTrackIndex(
+      (current) => (current + direction + tracks.length) % tracks.length
+    );
   };
 
   return (
@@ -59,15 +213,38 @@ export default function VinylPlayer() {
       aria-label="Reproductor de música local"
     >
       <div className="vinyl-popover" aria-live="polite">
-        <span className="vinyl-popover-kicker">REPRODUCIENDO</span>
-        <span className="vinyl-track-title">{currentTrack.title}</span>
-        {audioError ? <span className="vinyl-error">Añade el MP3 en public/music</span> : null}
+        <span className="vinyl-popover-kicker">
+          REPRODUCIENDO
+        </span>
+
+        <span className="vinyl-track-title">
+          {currentTrack?.title ?? "Preparando música..."}
+        </span>
+
+        {autoplayBlocked ? (
+          <span className="vinyl-error">
+            Toca reproducir para activar la música.
+          </span>
+        ) : null}
+
+        {audioError ? (
+          <span className="vinyl-error">
+            Comprueba el archivo MP3 en public/music.
+          </span>
+        ) : null}
+
         <div className="vinyl-controls">
-          <button type="button" onClick={() => changeTrack(-1)} aria-label="Canción anterior" title="Anterior">
+          <button
+            type="button"
+            onClick={() => changeTrack(-1)}
+            aria-label="Canción anterior"
+            title="Anterior"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 5v14M19 6l-10 6 10 6V6Z" />
             </svg>
           </button>
+
           <button
             type="button"
             className="vinyl-play-button"
@@ -85,7 +262,13 @@ export default function VinylPlayer() {
               </svg>
             )}
           </button>
-          <button type="button" onClick={() => changeTrack(1)} aria-label="Canción siguiente" title="Siguiente">
+
+          <button
+            type="button"
+            onClick={() => changeTrack(1)}
+            aria-label="Canción siguiente"
+            title="Siguiente"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M18 5v14M5 6l10 6-10 6V6Z" />
             </svg>
@@ -96,8 +279,12 @@ export default function VinylPlayer() {
       <button
         className="vinyl-disc"
         type="button"
-        onClick={() => setControlsOpen((open: boolean) => !open)}
-        aria-label={controlsOpen ? "Ocultar controles del reproductor" : "Mostrar controles del reproductor"}
+        onClick={() => setControlsOpen((open) => !open)}
+        aria-label={
+          controlsOpen
+            ? "Ocultar controles del reproductor"
+            : "Mostrar controles del reproductor"
+        }
         aria-expanded={controlsOpen}
         title="Mostrar controles"
       >
@@ -112,10 +299,13 @@ export default function VinylPlayer() {
 
       <audio
         ref={audioRef}
-        src={currentTrack.src}
-        preload="none"
+        src={currentTrack?.file}
+        preload="auto"
         onEnded={() => changeTrack(1)}
-        onError={() => { setIsPlaying(false); setAudioError(true); }}
+        onError={() => {
+          setIsPlaying(false);
+          setAudioError(true);
+        }}
       />
     </aside>
   );
