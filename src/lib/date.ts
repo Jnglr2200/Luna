@@ -8,8 +8,8 @@ export const LUNA_TOTAL_NIGHTS = LUNA_END_DAY - LUNA_START_DAY + 1;
 // MODO TEST
 // Pon TEST_MODE en false antes de desplegar.
 // ============================================================
-export const TEST_MODE = false;
-const TEST_MS_PER_NIGHT = 80_000; // 1 minuto por noche
+export const TEST_MODE = true;
+const TEST_MS_PER_NIGHT = 100_000; // 1 minuto por noche
 // Referencia: cuándo empieza la Noche 1 (día 17).
 // Opción A (ver transiciones rápido): arranca 55s antes del cambio.
 // Opción B (empezar limpio en Noche 1): new Date()

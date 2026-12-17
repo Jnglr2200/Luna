@@ -28,13 +28,13 @@ export const playlist: Track[] = [
   },
   {
     title: "Mi Historia Entre Tus Dedos — Gianluca Grignani",
-    src: "/music/Gianluca-Grignani - Mi Historia-Entre-Tus-Dedos.mp3",
-    file: "/music/Gianluca-Grignani - Mi Historia-Entre-Tus-Dedos.mp3"
+    src: "/music/Gianluca-Grignani--Mi-Historia-Entre-Tus-Dedos.mp3",
+    file: "/music/Gianluca-Grignani--Mi-Historia-Entre-Tus-Dedos.mp3"
   },
   {
     title: "I Don't Want to Miss a Thing — Aerosmith",
-    src: "/music/I-Don't-Want-to-Miss-A-Thing-From-Armageddon-Soundtrack.mp3",
-    file: "/music/I-Don't-Want-to-Miss-A-Thing-From-Armageddon-Soundtrack.mp3"
+    src: "/music/I-Dont-Want-to-Miss-a-Thing-From-Armageddon-Soundtrack.mp3",
+    file: "/music/I-Dont-Want-to-Miss-a-Thing-From-Armageddon-Soundtrack.mp3"
   },
   {
     title: "Lonely Day — System Of A Down",
@@ -53,7 +53,7 @@ export const playlist: Track[] = [
   },
   {
     title: "Y Volveré",
-    src: "/music/Y-Volveré-Remastered-1994.mp3",
-    file: "/music/Y-Volveré-Remastered-1994.mp3"
+    src: "/music/Y-Volver-Remastered-1994.mp3",
+    file: "/music/Y-Volver-Remastered-1994.mp3"
   }
 ];
