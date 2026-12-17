@@ -22,4 +22,9 @@ export interface LunaDateState {
   nightsRemaining: number | null;
   /** Próximo cambio: medianoche durante la temporada o apertura del próximo 17 de diciembre. */
   nextChangeAt: Date;
+  
+}
+export interface Track {
+  title: string;
+  src: string;
 }
