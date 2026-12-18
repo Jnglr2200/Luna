@@ -8,8 +8,15 @@ export const metadata: Metadata = {
     "Quince cartas nocturnas, una por cada noche del 17 al 31 de diciembre.",
   applicationName: "Luna",
   keywords: ["Luna", "cartas", "romanticismo oscuro", "calendario de adviento"],
+  manifest: "/manifest.webmanifest",
   icons: {
-    icon: "/images/luna-mark.svg"
+    icon: "/images/luna-mark.svg",
+    apple: "/apple-touch-icon.png"
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Luna",
+    statusBarStyle: "black-translucent"
   },
   openGraph: {
     title: "Luna — Quince noches, un secreto",

@@ -7,6 +7,7 @@ import DayIndicator from "@/components/DayIndicator";
 import DayNavigation from "@/components/DayNavigation";
 import Header from "@/components/Header";
 import MessageCard from "@/components/MessageCard";
+import NotifyButton from "@/components/NotifyButton";
 import VinylPlayer from "@/components/VinylPlayer";
 import { messages } from "@/data/messages";
 import { getLunaDateState } from "@/lib/date";
@@ -129,6 +130,8 @@ export default function HomePage() {
             />
           </section>
         )}
+
+        <NotifyButton />
       </main>
 
       {dateState?.isActive && dateState.currentDay !== null ? (
