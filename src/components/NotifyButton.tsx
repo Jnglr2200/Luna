@@ -13,7 +13,7 @@ type Status =
   | "error";
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
-
+const [errorMessage, setErrorMessage] = useState("");
 function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   const padding = "=".repeat((4 - (base64.length % 4)) % 4);
   const raw = atob((base64 + padding).replace(/-/g, "+").replace(/_/g, "/"));
@@ -40,7 +40,19 @@ async function sendToServer(subscription: PushSubscription): Promise<void> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(subscription)
   });
-  if (!response.ok) throw new Error("No se pudo guardar la suscripción");
+
+  const result = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    console.error("Error en /api/subscribe:", response.status, result);
+    throw new Error(
+      result?.error ?? `Error del servidor: ${response.status}`
+    );
+  }
+
+  if (!result?.ok) {
+    throw new Error("El servidor no confirmó el registro de la suscripción.");
+  }
 }
 
 export default function NotifyButton() {
@@ -103,9 +115,15 @@ export default function NotifyButton() {
         }));
       await sendToServer(subscription);
       setStatus("enabled");
-    } catch {
-      setStatus("error");
-    }
+   } catch (error) {
+  console.error("Error activando notificaciones:", error);
+
+  setErrorMessage(
+    error instanceof Error ? error.message : "Error desconocido"
+  );
+
+  setStatus("error");
+}
   }, []);
 
   if (status === "checking" || status === "unsupported") return null;
