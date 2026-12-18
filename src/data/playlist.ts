@@ -55,5 +55,16 @@ export const playlist: Track[] = [
     title: "Y Volveré",
     src: "/music/Y-Volver-Remastered-1994.mp3",
     file: "/music/Y-Volver-Remastered-1994.mp3"
-  }
+  },
+
+  {
+  title: "Drink the Blood of the Priest",
+  src: "/music/Drink-the-Blood-of-the-Priest.mp3",
+  file: "/music/Drink-the-Blood-of-the-Priest.mp3",
+},
+{
+  title: "Devil May Cry 3 — Devils Never Cry",
+  src: "/music/Devil-May-Cry-3--Devils-Never-Cry.mp3",
+  file: "/music/Devil-May-Cry-3--Devils-Never-Cry.mp3",
+}
 ];

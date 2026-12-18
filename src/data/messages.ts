@@ -38,7 +38,7 @@ photoAlt: "Nuestra foto"  },
       "Ojalá nunca falten esos instantes en los que el mundo deja de hacer ruido y basta con saber que alguien está cerca."
     ],
 closing: "Hay silencios que también dicen te quiero.",
-photo: "/images/photos/noche-3.jpeg",
+photo: "/images/photos/noche-2.jpeg",
 photoAlt: "Nuestra foto"  },
   {
     day: 20,
@@ -136,7 +136,10 @@ photoAlt: "Nuestra foto"  },
       "Las leyendas hablan de hilos invisibles que unen caminos que parecían destinados a no cruzarse. Tal vez no podamos verlos, pero hay encuentros que dejan una marca tan delicada como profunda.",
       "Gracias por los instantes compartidos, por las palabras que llegaron a tiempo y por hacer que algunos días ordinarios tengan el encanto de una historia extraordinaria."
     ],
-    closing: "Que los caminos importantes sepan volver a encontrarse."
+    closing: "Que los caminos importantes sepan volver a encontrarse.",
+    photo: "/images/photos/noche-12.jpeg",
+    photoAlt: "Nuestra foto"
+
   },
   {
     day: 29,
